@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+vision/
+vision2/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Modelos y resultados de entrenamiento
+runs/
+datasets/
+data/
+logs/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+*.log
