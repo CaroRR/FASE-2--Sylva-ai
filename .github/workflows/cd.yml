@@ -1,0 +1,115 @@
+name: Sylva AI - Continuous Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+
+  tests:
+    name: Validate application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - name: Install PyTorch CPU
+        run: |
+          python -m pip install torch torchvision \
+            --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run automated tests
+        run: pytest -v
+
+  build:
+    name: Build and publish Docker images
+    runs-on: ubuntu-latest
+    needs: tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/carorr/sylva-ai-backend:latest
+            ghcr.io/carorr/sylva-ai-backend:${{ github.sha }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/carorr/sylva-ai-frontend:latest
+            ghcr.io/carorr/sylva-ai-frontend:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Sylva AI server
+    runs-on: self-hosted
+    needs: build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull production images
+        run: |
+          docker compose -p sylva-prod -f docker-compose.prod.yml pull
+
+      - name: Start production containers
+        run: |
+          docker compose -p sylva-prod -f docker-compose.prod.yml up -d
+
+      - name: Verify deployment
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:5501/ > /dev/null; then
+              echo "Frontend is responding correctly"
+              exit 0
+            fi
+            sleep 5
+          done
+
+          echo "Deployment verification failed"
+          docker compose -p sylva-prod -f docker-compose.prod.yml logs
+          exit 1
