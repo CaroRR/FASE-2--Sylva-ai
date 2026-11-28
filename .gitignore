@@ -36,3 +36,22 @@ desktop.ini
 
 # Docker
 *.log
+# MLflow local tracking
+mlflow.db
+mlruns/
+
+# Monitoring generated data
+monitoring_data/
+
+# Temporary backups
+*.backup
+
+# Python testing
+.pytest_cache/
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.backup
+*:Zone.Identifier

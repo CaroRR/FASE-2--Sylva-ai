@@ -1,0 +1,9 @@
+ultralytics
+mlflow
+opencv-python
+numpy
+torch
+
+pandas
+streamlit
+plotly

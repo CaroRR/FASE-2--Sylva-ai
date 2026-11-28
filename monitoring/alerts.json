@@ -1,0 +1,23 @@
+
+{
+  "thresholds": {
+    "p95_latency_ms": {
+      "operator": ">",
+      "value": 1000,
+      "severity": "critical",
+      "message": "La latencia p95 de predicción superó 1000 ms"
+    },
+    "processing_errors": {
+      "operator": ">",
+      "value": 0,
+      "severity": "warning",
+      "message": "Se presentaron errores durante el procesamiento"
+    },
+    "throughput_fps": {
+      "operator": "<",
+      "value": 1,
+      "severity": "warning",
+      "message": "El rendimiento de procesamiento es inferior a 1 FPS"
+    }
+  }
+}

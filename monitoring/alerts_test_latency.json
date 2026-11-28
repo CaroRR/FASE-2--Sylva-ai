@@ -1,0 +1,10 @@
+{
+  "thresholds": {
+    "p95_latency_ms": {
+      "operator": ">",
+      "value": 1,
+      "severity": "critical",
+      "message": "SIMULACIÓN: La latencia p95 superó el umbral de prueba"
+    }
+  }
+}
